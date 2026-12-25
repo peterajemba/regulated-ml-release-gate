@@ -1,0 +1,58 @@
+{
+ "entries": [
+  [
+   "clearance",
+   "cleared anchor",
+   null,
+   []
+  ],
+  [
+   "gate",
+   "retrain with new data",
+   true,
+   []
+  ],
+  [
+   "gate",
+   "retrain, two input columns swapped",
+   false,
+   [
+    "thr_point",
+    "thr_ci",
+    "ni_auc",
+    "ni_sens",
+    "harm_main",
+    "sub_harm",
+    "calib",
+    "pipe_diff"
+   ]
+  ],
+  [
+   "gate",
+   "retrain, threshold target 0.80",
+   false,
+   [
+    "thr_point",
+    "thr_ci",
+    "ni_sens"
+   ]
+  ],
+  [
+   "gate",
+   "retrain, unseeded build",
+   false,
+   [
+    "repro"
+   ]
+  ]
+ ],
+ "verify_clean": "verified",
+ "verify_seconds": 12.4,
+ "gate_seconds": 11.6,
+ "tamper_result_edit": "chain broken at entry 2",
+ "tamper_rehash_one_entry": "chain broken at entry 3",
+ "tamper_rewrite_chain": "entry 2: rerun gives different results",
+ "head_hash": "f85fa1c7cd6e3f0caaaf6c953d8ed0bdb730bbf7bef9a0cf9dffdcf6c72082d0",
+ "head_hash_after_rewrite": "445463719ef68c4920fdcc7aea7f84791f5d0bf591d90125ff2127f04f2f5f28",
+ "tamper_manifest": "chain broken at entry 1"
+}

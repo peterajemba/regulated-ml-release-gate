@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Regulated ML release gate: code and results"
+authors:
+  - family-names: Ajemba
+    given-names: Peter
+    orcid: "https://orcid.org/0009-0006-4970-6401"
+license: MIT
+repository-code: "https://github.com/peterajemba/regulated-ml-release-gate"

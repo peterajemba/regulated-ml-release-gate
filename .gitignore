@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+data/*.arff
+results/bench_raw.json
