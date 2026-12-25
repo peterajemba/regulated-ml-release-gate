@@ -93,4 +93,41 @@ def load_mammography():
     return X.astype(float), y, groups, meta
 
 
-LOADERS = {"sick": load_sick, "mammography": load_mammography}
+def load_diabetes():
+    """UCI "Diabetes 130-US hospitals for years 1999-2008" (Strack et al.
+    2014; UCI doi 10.24432/C5230J, CC BY 4.0), OpenML 4541, 101,766
+    encounters. Outcome: readmitted within 30 days. Returns patient ids too,
+    so splits can keep each patient's encounters in one set."""
+    path = os.path.join(DATA, "diabetes130.arff")
+    df = _read_arff(path)
+    y = (df["readmitted"] == "<30").astype(int).to_numpy()
+    pid = df["patient_nbr"].astype(float).astype(int).to_numpy()
+    df = df.drop(columns=["readmitted", "encounter_id", "patient_nbr"])
+    num = ["admission_type_id", "discharge_disposition_id", "admission_source_id",
+           "time_in_hospital", "num_lab_procedures", "num_procedures", "num_medications",
+           "number_outpatient", "number_emergency", "number_inpatient", "number_diagnoses"]
+    X = pd.DataFrame(index=df.index)
+    for c in df.columns:
+        if c in num:
+            X[c] = pd.to_numeric(df[c], errors="coerce")
+        elif c == "age":
+            X[c] = df[c].str.extract(r"\[(\d+)-")[0].astype(float) + 5
+        else:
+            # categories coded by frequency rank (most common = 0); missing stays NaN
+            codes = {v: i for i, v in enumerate(df[c].value_counts().index)}
+            X[c] = df[c].map(codes).astype(float)
+    groups = {
+        "female": (df["gender"] == "Female").to_numpy(),
+        "male": (df["gender"] == "Male").to_numpy(),
+        "age_ge_70": (X["age"] >= 70).to_numpy(),
+        "age_lt_70": (X["age"] < 70).to_numpy(),
+        "african_american": (df["race"] == "AfricanAmerican").to_numpy(),
+        "caucasian": (df["race"] == "Caucasian").to_numpy(),
+    }
+    meta = dict(name="diabetes130", md5=md5(path), unit_feature="num_medications",
+                swap_features=("num_lab_procedures", "num_medications"), has_missing=True,
+                planted_group="african_american", patient_id=pid)
+    return X.astype(float), y, groups, meta
+
+
+LOADERS = {"sick": load_sick, "mammography": load_mammography, "diabetes": load_diabetes}

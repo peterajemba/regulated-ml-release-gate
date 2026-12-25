@@ -1,9 +1,11 @@
-"""Download the two public datasets from OpenML and check their MD5 sums.
+"""Download the three public datasets from OpenML and check their MD5 sums.
 
   sick.arff         OpenML 38  (UCI thyroid disease, Garavan Institute and
                     J. R. Quinlan, 1987), md5 ee5cb4b7f41a5f44b0cd234f675ab492
   mammography.arff  OpenML 310 (Woods et al., 1993),
                     md5 5feded5bcc067a737ec94f50ad42e93a
+  diabetes130.arff  OpenML 4541 (UCI Diabetes 130-US hospitals, Strack et
+                    al., 2014; CC BY 4.0), md5 6608dee4fb68f6bdb8abdf4135d56330
 """
 import hashlib
 import os
@@ -15,6 +17,8 @@ FILES = {
                   "ee5cb4b7f41a5f44b0cd234f675ab492"),
     "mammography.arff": ("https://www.openml.org/data/v1/download/52214/mammography.arff",
                          "5feded5bcc067a737ec94f50ad42e93a"),
+    "diabetes130.arff": ("https://www.openml.org/data/v1/download/1798768",
+                         "6608dee4fb68f6bdb8abdf4135d56330"),
 }
 
 for name, (url, md5) in FILES.items():

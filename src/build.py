@@ -72,6 +72,8 @@ def build(manifest, X, y):
     The operating threshold is set from 3-fold out-of-fold scores on the
     development records, using the labels as recorded (so a labelling fault
     reaches the threshold too), then the model is refit on all of them."""
+    if manifest.get("threshold_rule") == "holdout":
+        return _build_holdout(manifest, X, y)
     seed = manifest["seed"]
     idx = np.array(sorted(set(manifest["train_idx"]) | set(manifest["val_idx"])))
     yr = y[idx].copy()
@@ -105,6 +107,33 @@ def build(manifest, X, y):
     thr = ps[max(kk, 0)]
     est = fit(np.arange(len(idx)))
     return Deployed(est, thr, manifest["infer_pipe"], manifest)
+
+
+def _build_holdout(manifest, X, y):
+    """Fit on the training records only and set the threshold on the
+    validation records' scores from that same model, using the labels as
+    recorded (a planted labelling fault reaches the threshold too). Used
+    for the larger readmission data, where validation holds hundreds of
+    positives."""
+    seed = manifest["seed"]
+    tr, va = np.array(manifest["train_idx"]), np.array(manifest["val_idx"])
+    flip = manifest.get("label_flip") or []
+    ytr, yva = y[tr].copy(), y[va].copy()
+    if len(flip):
+        ytr[np.isin(tr, flip)] = 0
+        yva[np.isin(va, flip)] = 0
+    Xtr = preprocess(manifest["train_pipe"], X.iloc[tr]).to_numpy()
+    k = manifest.get("oversample_pos", 1)
+    if k > 1:
+        pidx = np.where(ytr == 1)[0]
+        rep = np.concatenate([np.arange(len(tr))] + [pidx] * (k - 1))
+        Xtr, ytr = Xtr[rep], ytr[rep]
+    est = make_estimator(manifest["family"], seed)
+    est.fit(Xtr, ytr)
+    pv = est.predict_proba(preprocess(manifest["train_pipe"], X.iloc[va]).to_numpy())[:, 1]
+    ps = np.sort(pv[yva == 1])[::-1]
+    kk = int(np.ceil(manifest["sens_target"] * len(ps))) - 1
+    return Deployed(est, ps[max(kk, 0)], manifest["infer_pipe"], manifest)
 
 
 class Deployed:
