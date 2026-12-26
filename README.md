@@ -41,6 +41,7 @@ src/summarize.py     tables from the stored benchmark runs
 src/biocreep.py      successive updates under each comparison policy
 src/theory_check.py  Monte Carlo check of the power approximations
 src/audit_demo.py    release record: build, verify, tamper
+src/make_figure.py   Fig. 1 of the paper (successive updates) from results/biocreep.json
 results/             outputs used in the paper
 ```
 
@@ -57,6 +58,7 @@ python biocreep.py 30 4
 python theory_check.py
 python audit_demo.py
 python bench_size.py 40 4   # writes results/bench_size_rows.json, about 4 minutes
+python make_figure.py       # writes results/fig_biocreep.pdf and .png
 ```
 
 The benchmark takes about 15 minutes on 4 cores.
